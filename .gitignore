@@ -1,0 +1,6 @@
+.enev
+venv/
+__pychache__/
+*.pyc
+.vscode/
+*.db
