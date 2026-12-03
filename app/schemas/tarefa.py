@@ -1,14 +1,9 @@
-
-"""Contrato JSON de tarefa."""
-
+"""Contrato JSON de tarefa e do resumo (Painel/Analytics)."""
 from datetime import date
-
 from pydantic import Field
-
 from app.models.enums import PrioridadeTarefa, StatusTarefa
 from app.schemas.base import DataHoraUTC, EsquemaDeEntrada, EsquemaDeSaida
-
-
+# ---------------------------------------------------------------- Tarefa
 class TarefaCreate(EsquemaDeEntrada):
     """Dados recebidos na criação de uma tarefa."""
 
@@ -16,21 +11,16 @@ class TarefaCreate(EsquemaDeEntrada):
     prioridade: PrioridadeTarefa = PrioridadeTarefa.MEDIA
     prazo: date | None = None
 
-
 class TarefaUpdate(EsquemaDeEntrada):
-    """Campos que podem ser alterados em uma tarefa."""
+    """Campos que podem ser alterados. Todos opcionais (atualização parcial)."""
 
-    titulo: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=200,
-    )
+    titulo: str | None = Field(default=None, min_length=1, max_length=200)
+    status: StatusTarefa | None = None
     prioridade: PrioridadeTarefa | None = None
     prazo: date | None = None
 
-
 class TarefaOut(EsquemaDeSaida):
-    """Representação de uma tarefa nas respostas da API."""
+    """Representação completa de uma tarefa nas respostas da API."""
 
     id: int
     usuario_id: int
@@ -41,3 +31,16 @@ class TarefaOut(EsquemaDeSaida):
     criado_em: DataHoraUTC
     atualizado_em: DataHoraUTC
     concluido_em: DataHoraUTC | None
+
+# ---------------------------------------------------------------- Resumo
+class ResumoOut(EsquemaDeSaida):
+    """Números do Painel, calculados no servidor.
+
+    As análises da página Analytics têm o seu próprio contrato, em
+    `schemas/analytics.py`.
+    """
+
+    total: int
+    pendentes: int
+    concluidas: int
+    atrasadas: int
